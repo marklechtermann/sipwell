@@ -1,0 +1,21 @@
+name: Android build tools
+description: JDK, Android SDK and Gradle, set up the same way for CI and Release.
+
+runs:
+  using: composite
+  steps:
+    # On the self-hosted runner the JDK lands in the tool cache and the SDK in the runner's home,
+    # so both are downloaded once and not for every run.
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: android-actions/setup-android@v3
+      with:
+        packages: platform-tools
+        log-accepted-android-sdk-licenses: false
+    # The Gradle action validates the wrapper JAR. Its cache is only worth it on GitHub-hosted runners:
+    # a self-hosted runner keeps ~/.gradle anyway.
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-disabled: ${{ runner.environment == 'self-hosted' }}
