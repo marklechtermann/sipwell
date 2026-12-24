@@ -1,0 +1,155 @@
+name: Release
+
+# Every push to main becomes a signed APK in a GitHub release, without anyone doing anything. Only the newest
+# release is kept: the older ones are deleted, their Git tags stay, because the tags are the version counter.
+# The version scheme is Hydra's: version.txt is the floor, every release raises the patch of the highest v* tag.
+# Its own concurrency group without cancellation: runs wait in line and GitHub keeps only the newest waiting one,
+# so quick pushes in a row produce one release.
+#
+# Signing needs four repository secrets (see README.md): SIGNING_KEYSTORE_BASE64, SIGNING_KEYSTORE_PASSWORD,
+# SIGNING_KEY_ALIAS and SIGNING_KEY_PASSWORD. Without them the run fails instead of publishing an unsigned APK.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Version, signed APK and GitHub release
+    runs-on: ${{ vars.LINUX_RUNNER && fromJSON(vars.LINUX_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      # 1. Stop if the commit already has a version tag, or is an ancestor of the commit of the highest tag.
+      #    So a re-run does nothing, and an older commit is never released after a newer one.
+      - name: Is there anything to release?
+        id: guard
+        run: |
+          if [ -n "$(git tag --points-at "$SHA" --list 'v[0-9]*.[0-9]*.[0-9]*')" ]; then
+            echo "$SHA has a version tag already."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          highest="$(scripts/version.sh latest)"
+          if [ -n "$highest" ] && git merge-base --is-ancestor "$SHA" "v$highest^{commit}"; then
+            echo "$SHA is not newer than v$highest."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "previous=$highest" >> "$GITHUB_OUTPUT"
+
+      # 2. Compute the version.
+      - name: Version
+        id: version
+        if: steps.guard.outputs.release == 'true'
+        run: echo "version=$(scripts/version.sh next)" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/android-build
+        if: steps.guard.outputs.release == 'true'
+
+      # 3. Tests and lint, then the signed release build. The keystore is written to the job's temp folder.
+      - name: Test and build the signed APK
+        if: steps.guard.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$SIGNING_KEYSTORE_PASSWORD" ] || [ -z "$SIGNING_KEY_ALIAS" ]; then
+            echo "::error::The signing secrets are missing. See README.md, section Release signing."
+            exit 1
+          fi
+          export SIGNING_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          base64 -d <<< "$KEYSTORE_BASE64" > "$SIGNING_KEYSTORE_PATH"
+          ./gradlew --console=plain testDebugUnitTest lintRelease assembleRelease -PappVersion="$VERSION"
+          mkdir -p "$RUNNER_TEMP/dist"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/dist/sipwell-${VERSION}.apk"
+
+      # 4. Check the APK: signed, and it reports the new version.
+      - name: Check the APK
+        if: steps.guard.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apk="$RUNNER_TEMP/dist/sipwell-${VERSION}.apk"
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)"
+          "$tools/apksigner" verify --print-certs "$apk" | head -n 2
+          reported="$("$tools/aapt2" dump badging "$apk" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          if [ "$reported" != "$VERSION" ]; then
+            echo "The APK reports version $reported, not $VERSION." >&2
+            exit 1
+          fi
+          (cd "$RUNNER_TEMP/dist" && sha256sum "sipwell-${VERSION}.apk" > "sipwell-${VERSION}.apk.sha256")
+
+      # 5. Create the tag and the release in one call. A tag created with GITHUB_TOKEN starts no workflow.
+      - name: GitHub release
+        if: steps.guard.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS: ${{ steps.guard.outputs.previous }}
+        run: |
+          range="$SHA"
+          [ -n "$PREVIOUS" ] && range="v${PREVIOUS}..${SHA}"
+          {
+            echo "Install: download \`sipwell-${VERSION}.apk\` on the phone and open it."
+            echo
+            echo "## Changes"
+            git log --no-merges --pretty='- %s' "$range"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "v${VERSION}" \
+            "$RUNNER_TEMP/dist/sipwell-${VERSION}.apk" \
+            "$RUNNER_TEMP/dist/sipwell-${VERSION}.apk.sha256" \
+            --target "$SHA" --title "Sipwell ${VERSION}" --notes-file "$RUNNER_TEMP/notes.md"
+
+      # 6. Only the newest release stays. This runs after the new one exists, so there is always one to download.
+      #    No --cleanup-tag: scripts/version.sh needs the tags to count on.
+      - name: Delete the older releases
+        if: steps.guard.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | while read -r tag; do
+            [ "$tag" = "v${VERSION}" ] && continue
+            echo "Deleting release $tag"
+            gh release delete "$tag" --yes < /dev/null
+          done
+
+      - name: Summary
+        if: always()
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            if [ "${{ steps.guard.outputs.release }}" = "true" ]; then
+              echo "## Release ${VERSION}"
+              echo "Signed APK sipwell-${VERSION}.apk, tag v${VERSION} on ${SHA}."
+            else
+              echo "## Nothing released"
+              echo "${SHA} already has a version, or is older than the newest one."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A self-hosted runner keeps its disk: the keystore must not stay behind.
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

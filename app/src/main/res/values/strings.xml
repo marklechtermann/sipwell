@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Sipwell</string>
+
+    <string name="drink_water">Water</string>
+    <string name="drink_sparkling">Sparkling</string>
+    <string name="drink_tea">Tea</string>
+    <string name="drink_coffee">Coffee</string>
+    <string name="drink_cola">Cola</string>
+    <string name="drink_fanta">Fanta</string>
+    <string name="drink_sprite">Sprite</string>
+    <string name="drink_juice">Juice</string>
+    <string name="drink_schorle">Spritzer</string>
+    <string name="drink_iced_tea">Iced tea</string>
+    <string name="drink_milk">Milk</string>
+    <string name="drink_cocoa">Cocoa</string>
+    <string name="drink_smoothie">Smoothie</string>
+    <string name="drink_energy">Energy</string>
+
+    <string name="size_espresso">Espresso</string>
+    <string name="size_cup">Cup</string>
+    <string name="size_mug">Mug</string>
+    <string name="size_big_mug">Big mug</string>
+    <string name="size_pot">Pot</string>
+    <string name="size_to_go">To go</string>
+    <string name="size_small_glass">Small glass</string>
+    <string name="size_glass">Glass</string>
+    <string name="size_big_glass">Big glass</string>
+    <string name="size_small_can">Small can</string>
+    <string name="size_can">Can</string>
+    <string name="size_big_can">Big can</string>
+    <string name="size_small_bottle">Small bottle</string>
+    <string name="size_bottle">Bottle</string>
+    <string name="size_big_bottle">Big bottle</string>
+
+    <string name="ml">%1$s ml</string>
+    <string name="unit_ml">ml</string>
+    <string name="remaining">%1$s ml to go</string>
+    <string name="done">Goal of %1$s ml reached</string>
+    <string name="add_drink">Add a drink</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="less">Less</string>
+    <string name="more">More</string>
+    <string name="undo">Undo</string>
+    <string name="logged">%1$s ml %2$s. Gulp!</string>
+    <string name="deleted">%1$s ml %2$s removed</string>
+    <string name="delete_entry">Remove %1$s</string>
+    <string name="axel">Axel, the axolotl. Tap him for a comment.</string>
+    <string name="pick_title">What was it?</string>
+    <string name="pour">Down it goes</string>
+
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="previous_week">Previous week</string>
+    <string name="next_week">Next week</string>
+    <string name="day_total">%1$s of %2$s ml</string>
+    <string name="add_to_day">Add a drink</string>
+    <string name="empty_day">Nothing here. Axel is making a face.</string>
+    <string name="empty_past_day">Nothing logged. Axel does not want to talk about this day.</string>
+    <string name="stat_streak">Streak</string>
+    <string name="stat_average">Average, 7 days</string>
+    <string name="mix_title">What you live on</string>
+    <string name="mix_subtitle">The last 30 days</string>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <string name="goal_title">Your daily goal</string>
+    <string name="goal_hint">About 1.5 litres a day is enough for most adults. Add more when it is hot or when you exercise.</string>
+    <string name="goal_future">Counts from today. Earlier days keep their goal.</string>
+    <string name="reminder_title">Axel nags</string>
+    <string name="reminder_hint">Only when you fall behind. If you are on track, he keeps quiet.</string>
+    <string name="reminder_from">From</string>
+    <string name="reminder_to">To</string>
+    <string name="reminder_every">Every</string>
+    <string name="hour">%1$02d:00</string>
+    <string name="hours_short">%1$d h</string>
+    <string name="reminder_denied">Notifications are off for Sipwell. Allow them in the system settings.</string>
+    <string name="open_settings">Open system settings</string>
+    <string name="about">Sipwell %1$s. Your diary stays on this phone and in its backup.</string>
+
+    <string name="reminder_channel">Axel is thirsty</string>
+    <string name="reminder_text">%1$d of %2$d ml so far.</string>
+    <string name="reminder_action">+%1$d ml water</string>
+    <string-array name="reminder_titles">
+        <item>Axel is getting crumbly</item>
+        <item>Hello? It is very dry in here</item>
+        <item>An axolotl needs water. So do you.</item>
+        <item>Axel is licking the glass from the outside</item>
+    </string-array>
+
+    <string-array name="lines_dry">
+        <item>Water… or at least a damp sponge.</item>
+        <item>I used to be an axolotl. Now I am jerky.</item>
+        <item>Tell my gills I loved them.</item>
+        <item>Is that a mirage or a glass of water?</item>
+    </string-array>
+    <string-array name="lines_thirsty">
+        <item>One drop came out. ONE.</item>
+        <item>I can still stand in here. That is not a compliment.</item>
+        <item>The cactus has more water than I do.</item>
+        <item>My feet are wet. Now the rest, please.</item>
+    </string-array>
+    <string-array name="lines_ok">
+        <item>Snorkel is on. Now we are talking!</item>
+        <item>It floats! I float! Keep pouring!</item>
+        <item>Halfway there. Professionals call this a sip.</item>
+        <item>Solid paddling pool level.</item>
+    </string-array>
+    <string-array name="lines_happy">
+        <item>Almost there. I have already booked the lounger.</item>
+        <item>This is the life. One more glass, waiter!</item>
+        <item>My gills have never looked this good.</item>
+        <item>I can see the finish line. It is wet.</item>
+    </string-array>
+    <string-array name="lines_goal">
+        <item>GOAL! Bow before the king of kidneys!</item>
+        <item>You did it! I put a cape on for this.</item>
+        <item>Hydrated like a cucumber. Majestic.</item>
+        <item>The crown is staying on tonight.</item>
+    </string-array>
+    <string-array name="lines_full">
+        <item>Enough. Seriously. I am sloshing.</item>
+        <item>Please do not poke me. I might pop.</item>
+        <item>Take a break. I am an axolotl, not a cistern.</item>
+    </string-array>
+</resources>

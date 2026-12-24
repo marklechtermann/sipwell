@@ -1,0 +1,31 @@
+name: Rerun
+
+# CI and Release run on a self-hosted runner, and now and then a step fails only because of the network or the runner
+# (Maven or Gradle downloads not reachable, an action download that dies). This workflow starts the failed jobs again, at most twice.
+# A real failure (a red test) fails three times in a row and then stays red. A re-run of Release is safe: the guard step
+# stops when the commit already has a version tag, and the tag is created only together with the release.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: Rerun the failed jobs
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ${{ vars.LINUX_RUNNER && fromJSON(vars.LINUX_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Rerun
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          echo "Run ${RUN_ID} failed in attempt ${ATTEMPT}, starting the failed jobs again." | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep 30
+          gh run rerun "$RUN_ID" --failed

@@ -1,0 +1,36 @@
+name: CI
+
+# Checks a branch before it is merged into main: unit tests, Android lint, and a debug build.
+# Changes limited to Markdown files and .scratch/, .agents/, .claude/ start no run.
+on:
+  pull_request:
+    paths:
+      - "**"
+      - "!.scratch/**"
+      - "!.agents/**"
+      - "!.claude/**"
+      - "!**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ${{ vars.LINUX_RUNNER && fromJSON(vars.LINUX_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/android-build
+      - run: scripts/version.sh next
+      - run: ./gradlew --console=plain testDebugUnitTest lintDebug assembleDebug
+      - name: Lint report
+        if: failure()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt 2>/dev/null || true
