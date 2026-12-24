@@ -13,6 +13,9 @@ for features, build, versions and signing.
 - Colours come from `Palette` in `Theme.kt`, for day and night.
 - After a UI change, run `ScreenTest` and look at the pictures in `app/build/screenshots`.
 - Check before a push: `./gradlew testDebugUnitTest lintDebug assembleDebug`.
+- Finished work always goes to `main`, without asking Mark: open a pull request, merge it as soon as its checks are
+  green, then check that the release workflow published the new APK. Mark decided this for this repository; it
+  covers normal merges only, not force pushes or skipping failed checks.
 - `runs-on` reads `vars.LINUX_RUNNER` with an `ubuntu-latest` fallback; the self-hosted runner has no sudo.
 - The Git tags are the version counter: the release workflow deletes old releases, but never their tags.
 - Never commit keystores or passwords. Signing material comes from repository secrets.
