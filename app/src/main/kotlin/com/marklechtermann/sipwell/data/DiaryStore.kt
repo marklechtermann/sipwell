@@ -64,7 +64,8 @@ class DiaryStore(context: Context) {
         val entries = db.rawQuery("SELECT id, drink, ml, at, day FROM entry ORDER BY at, id", null).use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(Entry(c.getLong(0), c.getString(1), c.getInt(2), c.getLong(3), LocalDate.parse(c.getString(4))))
+                    // Merged drinks get their current id here, so the statistics see one drink. The rows stay as they are.
+                    add(Entry(c.getLong(0), Drink.byId(c.getString(1)).id, c.getInt(2), c.getLong(3), LocalDate.parse(c.getString(4))))
                 }
             }
         }

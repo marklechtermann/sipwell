@@ -8,8 +8,10 @@ dries out when you forget to drink.
 - **The home screen is the tank.** Every drink falls in, splashes, and raises the water. Axel goes from
   dried out to crowned king, and he has an opinion about it: tap him. Tilt the phone and the water sloshes.
 - **One tap for the usual.** The four shortcuts follow your habits of the last two weeks.
-- **14 drinks** with fitting sizes (espresso 40 ml, can 330 ml, big bottle 1 l) or any amount in steps of 10 ml.
-  Every drink counts in full.
+- **16 drinks** with fitting sizes (espresso 40 ml, can 330 ml, big bottle 1 l) or any amount in steps of 10 ml.
+  Every drink counts in full, except alcohol: beer counts half and wine not at all.
+- **Calories and sugar cubes** (3 g each) for every drink, every day and the last 30 days. They are rough averages;
+  the values are in `Drink.kt`. The natural sugar in milk is not counted.
 - **Your daily goal**, from 500 to 5000 ml. A new goal counts from today; earlier days keep theirs.
 - **History** by week, with streak, average and the mix of drinks. Forgotten drinks can be added to earlier
   days, and every entry can be removed and brought back.

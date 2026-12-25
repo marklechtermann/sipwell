@@ -6,9 +6,11 @@
     <string name="drink_sparkling">Sparkling</string>
     <string name="drink_tea">Tea</string>
     <string name="drink_coffee">Coffee</string>
-    <string name="drink_cola">Cola</string>
-    <string name="drink_fanta">Fanta</string>
-    <string name="drink_sprite">Sprite</string>
+    <string name="drink_latte">Latte</string>
+    <string name="drink_soft_drink">Soft drink</string>
+    <string name="drink_zero">Zero</string>
+    <string name="drink_beer">Beer</string>
+    <string name="drink_wine">Wine</string>
     <string name="drink_juice">Juice</string>
     <string name="drink_schorle">Spritzer</string>
     <string name="drink_iced_tea">Iced tea</string>
@@ -23,6 +25,8 @@
     <string name="size_big_mug">Big mug</string>
     <string name="size_pot">Pot</string>
     <string name="size_to_go">To go</string>
+    <string name="size_small_beer">Small beer</string>
+    <string name="size_beer">Beer</string>
     <string name="size_small_glass">Small glass</string>
     <string name="size_glass">Glass</string>
     <string name="size_big_glass">Big glass</string>
@@ -35,6 +39,17 @@
 
     <string name="ml">%1$s ml</string>
     <string name="unit_ml">ml</string>
+    <string name="kcal">about %1$s kcal</string>
+    <string name="kcal_exact">%1$s kcal</string>
+    <string name="no_kcal">No calories</string>
+    <plurals name="cubes">
+        <item quantity="one">%d sugar cube</item>
+        <item quantity="other">%d sugar cubes</item>
+    </plurals>
+    <string name="sugar_hint">At most %1$d a day, better %2$d. Food counts too.</string>
+    <string name="counts_partly">%1$s ml of it count for your goal</string>
+    <string name="counts_nothing">Does not count for your goal</string>
+    <string name="counted">%1$s ml count</string>
     <string name="remaining">%1$s ml to go</string>
     <string name="done">Goal of %1$s ml reached</string>
     <string name="add_drink">Add a drink</string>
@@ -62,7 +77,7 @@
     <string name="stat_streak">Streak</string>
     <string name="stat_average">Average, 7 days</string>
     <string name="mix_title">What you live on</string>
-    <string name="mix_subtitle">The last 30 days</string>
+    <string name="mix_subtitle">The last 30 days, about %1$s kcal</string>
     <plurals name="days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -90,6 +105,11 @@
         <item>Hello? It is very dry in here</item>
         <item>An axolotl needs water. So do you.</item>
         <item>Axel is licking the glass from the outside</item>
+        <item>Axel just coughed up sand</item>
+        <item>There is an echo in the tank</item>
+        <item>Axel is writing his will. You get the snorkel.</item>
+        <item>Knock knock. It is thirst.</item>
+        <item>Axel has started talking to the cactus</item>
     </string-array>
 
     <string-array name="lines_dry">
@@ -97,34 +117,98 @@
         <item>I used to be an axolotl. Now I am jerky.</item>
         <item>Tell my gills I loved them.</item>
         <item>Is that a mirage or a glass of water?</item>
+        <item>Every time I blink, it squeaks.</item>
+        <item>The treasure chest is full of sand. I checked. Twice.</item>
+        <item>I am not lying around. I am evaporating.</item>
+        <item>Good morning. Or is this the afterlife?</item>
+        <item>The anchor is wondering what it is for.</item>
+        <item>I tried to cry, but I am out of stock.</item>
     </string-array>
     <string-array name="lines_thirsty">
         <item>One drop came out. ONE.</item>
         <item>I can still stand in here. That is not a compliment.</item>
         <item>The cactus has more water than I do.</item>
         <item>My feet are wet. Now the rest, please.</item>
+        <item>Lovely puddle. Where is the lake?</item>
+        <item>I ordered an ocean. This is the sample.</item>
+        <item>If I lie flat, one gill gets wet.</item>
+        <item>The starfish and I are taking turns.</item>
+        <item>That was the starter, right?</item>
+        <item>Technically I am moist. Emotionally I am not.</item>
     </string-array>
     <string-array name="lines_ok">
         <item>Snorkel is on. Now we are talking!</item>
         <item>It floats! I float! Keep pouring!</item>
         <item>Halfway there. Professionals call this a sip.</item>
         <item>Solid paddling pool level.</item>
+        <item>The ring fits. The mood too.</item>
+        <item>I did a lap. It took four seconds.</item>
+        <item>Look, no feet! On the ground, I mean.</item>
+        <item>Now the anchor makes sense.</item>
+        <item>Keep going, I am just learning backstroke.</item>
+        <item>My mask is fogging up with joy.</item>
     </string-array>
     <string-array name="lines_happy">
         <item>Almost there. I have already booked the lounger.</item>
         <item>This is the life. One more glass, waiter!</item>
         <item>My gills have never looked this good.</item>
         <item>I can see the finish line. It is wet.</item>
+        <item>The little umbrella was my idea.</item>
+        <item>Do not disturb. Unless you bring water.</item>
+        <item>I would clap, but I am holding a drink.</item>
+        <item>So close. I am already polishing the crown.</item>
+        <item>Sunglasses on, worries off.</item>
+        <item>Your kidneys just sent a thank-you card.</item>
     </string-array>
     <string-array name="lines_goal">
         <item>GOAL! Bow before the king of kidneys!</item>
         <item>You did it! I put a cape on for this.</item>
         <item>Hydrated like a cucumber. Majestic.</item>
         <item>The crown is staying on tonight.</item>
+        <item>Please address me as Your Moistness.</item>
+        <item>I would like to thank my bladder.</item>
+        <item>Someone build a statue of us. A fountain, obviously.</item>
+        <item>The cape is waterproof. I thought of everything.</item>
+        <item>Official result: you, one. Thirst, nil.</item>
+        <item>Tonight the cactus is jealous of us.</item>
     </string-array>
     <string-array name="lines_full">
         <item>Enough. Seriously. I am sloshing.</item>
         <item>Please do not poke me. I might pop.</item>
         <item>Take a break. I am an axolotl, not a cistern.</item>
+        <item>I heard myself gurgle. From the outside.</item>
+        <item>The fish are asking for a lifeboat.</item>
+        <item>You know where the bathroom is, right?</item>
+        <item>One more drop and I will need a bigger phone.</item>
+        <item>High tide. Please move your towels.</item>
+    </string-array>
+    <string-array name="lines_beer">
+        <item>Cheers! I keep half. The rest is just passing through.</item>
+        <item>Half for me, half for the bathroom. Fair deal.</item>
+        <item>Foam on my gills. I look distinguished.</item>
+        <item>Hops are a vegetable. I did not check.</item>
+        <item>Good beer. Now introduce it to a glass of water.</item>
+        <item>I counted half. The other half has already booked a cab.</item>
+    </string-array>
+    <string-array name="lines_wine">
+        <item>Very elegant. My tank did not notice a thing.</item>
+        <item>Notes of cherry, oak and… no water at all.</item>
+        <item>I swirled it. I sniffed it. I am still dry.</item>
+        <item>Classy! And a glass of water for the axolotl?</item>
+        <item>A fine year. A poor bath.</item>
+    </string-array>
+    <string-array name="lines_many">
+        <item>I see two of you. Could both of you fetch some water?</item>
+        <item>I love you, man. Also, water. Water would be nice.</item>
+        <item>The snorkel is on backwards and I do not care.</item>
+        <item>Tomorrow me is asking for a big glass of water. Now.</item>
+        <item>The anchor just winked at me. Maybe a water round?</item>
+    </string-array>
+    <string-array name="lines_sugar">
+        <item>I am sticking to the glass. Send water.</item>
+        <item>I just did nine laps. In place. Is that the sugar?</item>
+        <item>My gills are caramelising. Smells nice, though.</item>
+        <item>The ants have asked for directions to your phone.</item>
+        <item>Sweet of you. Literally. Next one is water?</item>
     </string-array>
 </resources>

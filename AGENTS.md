@@ -7,7 +7,7 @@ for features, build, versions and signing.
   (`res/values`, `res/values-de`); every new string needs both, or lint fails. Axel is funny in both languages:
   write his lines anew instead of translating them.
 - Logic that needs no Android classes lives in `logic/` and in `ui/WaterSim.kt`, with JVM tests in `app/src/test`.
-- `Drink.id` is stored in the database. Never rename or reuse one.
+- `Drink.id` is stored in the database. Never rename or reuse one. Merged drinks go into `Drink.MERGED`.
 - State that changes every frame (`frame`, `level` in `Tank.kt`) is read only in draw and layer blocks, never in
   composition. Otherwise the whole screen recomposes 60 times a second.
 - Colours come from `Palette` in `Theme.kt`, for day and night.

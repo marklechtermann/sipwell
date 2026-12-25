@@ -85,7 +85,7 @@ class ScreenTest {
         compose.onNodeWithText("Getränk eintragen").performClick()
         settle()
         shot("sheet_drinks")
-        compose.onNodeWithText("Fanta").performClick()
+        compose.onNodeWithText("Softdrink").performClick()
         settle()
         compose.onNodeWithText("Dose").performClick()
         compose.onNodeWithContentDescription("Mehr").performClick()
@@ -93,7 +93,33 @@ class ScreenTest {
         shot("sheet_amount")
         compose.onNodeWithText("Rein damit").performClick()
         settle()
-        assertEquals("fanta" to 340, app.diary.diary.value.on(today).last().let { it.drinkId to it.ml })
+        assertEquals("cola" to 340, app.diary.diary.value.on(today).last().let { it.drinkId to it.ml })
+    }
+
+    @Test
+    fun `beer counts half and axel has something to say`() {
+        app.diary.add("fanta", 330, today)
+        app.diary.add("water", 500, today)
+        settle()
+        compose.onNodeWithText("Getränk eintragen").performClick()
+        settle()
+        compose.onNodeWithText("Bier").performClick()
+        settle()
+        shot("sheet_beer")
+        compose.onNodeWithText("Davon zählen 250 ml fürs Ziel").assertExists()
+        compose.onNodeWithText("Rein damit").performClick()
+        settle()
+        shot("home_beer")
+        assertEquals(1080, app.diary.diary.value.total(today))
+        app.diary.add("wine", 200, today)
+        settle()
+        shot("home_wine")
+        assertEquals(1080, app.diary.diary.value.total(today))
+        compose.onNodeWithContentDescription("Verlauf").performClick()
+        settle()
+        shot("history_beer")
+        compose.onNodeWithText("Davon", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Softdrink entfernen").assertExists()
     }
 
     @Test
@@ -164,5 +190,13 @@ class ScreenTest {
         settle()
         shot("small_settings")
         compose.onNodeWithText("Your daily goal").assertExists()
+        compose.onNodeWithContentDescription("Back").performClick()
+        settle()
+        compose.onNodeWithText("Add a drink").performClick()
+        settle()
+        shot("small_sheet")
+        compose.onNodeWithText("Beer").performClick()
+        settle()
+        shot("small_beer")
     }
 }
