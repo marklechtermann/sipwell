@@ -34,6 +34,10 @@ Needs JDK 17 or newer and the Android SDK (`ANDROID_HOME` or `local.properties` 
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+To try the app in an emulator on Linux or WSL2, run `scripts/emulator.sh`. It checks the system, installs missing
+SDK packages, creates the virtual device `sipwell`, then builds, installs and launches the app.
+`scripts/emulator.sh --check` only checks and changes nothing.
+
 The tests need no device: `ScreenTest` drives the real activity with Robolectric and leaves pictures of all
 screens in `app/build/screenshots`.
 
