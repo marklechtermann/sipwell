@@ -103,7 +103,7 @@ private fun DrinkGrid(onChoose: (Drink) -> Unit) {
 @Composable
 private fun AmountPicker(drink: Drink, onBack: () -> Unit, onPour: (Int) -> Unit) {
     val p = LocalPalette.current
-    var ml by rememberSaveable { mutableIntStateOf(drink.servings[if (drink == Drink.COFFEE) 1 else 0].ml) }
+    var ml by rememberSaveable { mutableIntStateOf(drink.usual.ml) }
     BackHandler(onBack = onBack)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp),
@@ -135,6 +135,12 @@ private fun AmountPicker(drink: Drink, onBack: () -> Unit, onPour: (Int) -> Unit
             )
             RoundButton(R.drawable.ic_plus, R.string.more, { ml += STEP }, size = 56.dp, enabled = ml < MAX_ML)
         }
+        Text(intakeText(drink.intake(ml)), Modifier.padding(top = 4.dp), p.inkSoft, style = MaterialTheme.typography.bodyLarge)
+        val counted = drink.counted(ml)
+        if (counted < ml) Text(
+            if (counted == 0) stringResource(R.string.counts_nothing) else stringResource(R.string.counts_partly, formatMl(counted)),
+            color = p.inkSoft, style = MaterialTheme.typography.bodyLarge,
+        )
         Row(
             Modifier.padding(vertical = 18.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             Arrangement.spacedBy(10.dp),

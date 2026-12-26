@@ -6,6 +6,7 @@ import com.marklechtermann.sipwell.logic.Diary
 import com.marklechtermann.sipwell.logic.Entry
 import com.marklechtermann.sipwell.logic.Mood
 import com.marklechtermann.sipwell.logic.QuickPick
+import com.marklechtermann.sipwell.logic.Remark
 import com.marklechtermann.sipwell.logic.ReminderPlan
 import com.marklechtermann.sipwell.logic.moodFor
 import org.junit.Assert.assertEquals
@@ -80,6 +81,36 @@ class HydrationTest {
         assertTrue(plan.isBehind(LocalTime.of(14, 0), 900, 2000))
         assertFalse(plan.isBehind(LocalTime.of(14, 0), 1000, 2000))
         assertFalse(plan.isBehind(LocalTime.of(23, 0), 2000, 2000))
+    }
+
+    @Test
+    fun `beer counts half, wine not at all, calories always`() {
+        val diary = Diary(listOf(drank(0, 500, "beer"), drank(0, 330, "beer"), drank(0, 200, "wine"), drank(0, 330, "cola"), drank(1, 200, "wine")))
+        assertEquals(250 + 165 + 330, diary.total(today))
+        assertEquals(210 + 140 + 160 + 130, diary.intake(today).roundKcal)
+        assertEquals(11, diary.intake(today).cubes)
+        // A day with nothing but wine is a day with an entry.
+        assertEquals((745 + 0) / 2, diary.average(today, 7))
+        assertEquals(1360, diary.mix(today, 30).sumOf { it.second } - 200)
+    }
+
+    @Test
+    fun `axel remarks on alcohol and on too much sugar`() {
+        fun remark(vararg drinks: Entry) = Diary(drinks.toList()).remark(today)
+        assertEquals(null, remark())
+        assertEquals(null, remark(drank(1, 500, "beer")))
+        assertEquals(Remark.BEER, remark(drank(0, 500, "beer")))
+        assertEquals(Remark.WINE, remark(drank(0, 500, "beer"), drank(0, 200, "wine")))
+        assertEquals(Remark.MANY, remark(drank(0, 500, "beer"), drank(0, 200, "wine"), drank(0, 330, "beer")))
+        assertEquals(null, remark(drank(0, 500, "beer"), drank(0, 250)))
+        assertEquals(null, remark(drank(0, 330, "cola")))
+        assertEquals(Remark.SUGAR, remark(drank(0, 330, "cola"), drank(0, 330, "cola")))
+        assertEquals(null, remark(drank(0, 1000, "cola"), drank(0, 250)))
+    }
+
+    @Test
+    fun `old soft drinks are not lost`() {
+        assertEquals(listOf(Drink.SOFT_DRINK, Drink.SOFT_DRINK, Drink.SOFT_DRINK), listOf("cola", "fanta", "sprite").map(Drink::byId))
     }
 
     @Test

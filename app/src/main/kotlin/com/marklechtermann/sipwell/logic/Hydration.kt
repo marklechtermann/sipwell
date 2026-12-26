@@ -1,5 +1,6 @@
 package com.marklechtermann.sipwell.logic
 
+import com.marklechtermann.sipwell.data.Drink
 import java.time.LocalDate
 
 const val DEFAULT_GOAL_ML = 2000
@@ -7,7 +8,12 @@ const val MIN_GOAL_ML = 500
 const val MAX_GOAL_ML = 5000
 
 /** One logged drink. [day] is the local date it counts for, [at] the epoch milliseconds of the entry. */
-data class Entry(val id: Long, val drinkId: String, val ml: Int, val at: Long, val day: LocalDate)
+data class Entry(val id: Long, val drinkId: String, val ml: Int, val at: Long, val day: LocalDate) {
+    val drink: Drink get() = Drink.byId(drinkId)
+
+    /** The part that counts for the goal. */
+    val countedMl: Int get() = drink.counted(ml)
+}
 
 /** A drink and an amount that can be logged with one tap. */
 data class QuickPick(val drinkId: String, val ml: Int)
@@ -24,6 +30,9 @@ fun moodFor(progress: Float): Mood = when {
     else -> Mood.FULL
 }
 
+/** What Axel has to say about the last drink, before he goes on about the water. */
+enum class Remark { BEER, WINE, MANY, SUGAR }
+
 /** Everything that was logged, with the goals that were valid at the time. */
 data class Diary(
     val entries: List<Entry> = emptyList(),
@@ -34,7 +43,22 @@ data class Diary(
 
     fun on(day: LocalDate): List<Entry> = byDay[day].orEmpty()
 
-    fun total(day: LocalDate): Int = on(day).sumOf { it.ml }
+    /** What counts for the goal: beer only half, wine not at all. */
+    fun total(day: LocalDate): Int = on(day).sumOf { it.countedMl }
+
+    fun intake(day: LocalDate): Intake = on(day).fold(Intake()) { sum, entry -> sum + entry.drink.intake(entry.ml) }
+
+    /** The remark about the last drink of [day], null when there is nothing special about it. */
+    fun remark(day: LocalDate): Remark? {
+        val last = on(day).lastOrNull() ?: return null
+        return when {
+            last.drink.isAlcohol && on(day).count { it.drink.isAlcohol } >= 3 -> Remark.MANY
+            last.drink == Drink.BEER -> Remark.BEER
+            last.drink == Drink.WINE -> Remark.WINE
+            last.drink.intake(last.ml).cubes > 0 && intake(day).cubes > MAX_CUBES -> Remark.SUGAR
+            else -> null
+        }
+    }
 
     fun goal(day: LocalDate): Int =
         goals.filterKeys { it <= day }.maxByOrNull { it.key }?.value
@@ -59,7 +83,7 @@ data class Diary(
 
     /** Average per day over the days with at least one entry among the last [days] days. */
     fun average(today: LocalDate, days: Int): Int {
-        val totals = (0 until days).map { total(today.minusDays(it.toLong())) }.filter { it > 0 }
+        val totals = (0L until days).map { today.minusDays(it) }.filter { on(it).isNotEmpty() }.map(::total)
         return if (totals.isEmpty()) 0 else totals.sum() / totals.size
     }
 

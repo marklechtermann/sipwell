@@ -51,8 +51,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.marklechtermann.sipwell.R
 import com.marklechtermann.sipwell.data.Drink
+import com.marklechtermann.sipwell.logic.BETTER_CUBES
 import com.marklechtermann.sipwell.logic.Diary
 import com.marklechtermann.sipwell.logic.Entry
+import com.marklechtermann.sipwell.logic.Intake
+import com.marklechtermann.sipwell.logic.MAX_CUBES
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -173,15 +176,20 @@ private fun DayCard(diary: Diary, day: LocalDate, today: LocalDate, onAdd: (Loca
             Column(Modifier.weight(1f)) {
                 Text(title, color = p.ink, style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.day_total, formatMl(diary.total(day)), formatMl(diary.goal(day))), color = p.inkSoft, style = MaterialTheme.typography.bodyLarge)
+                if (entries.isNotEmpty()) Text(intakeText(diary.intake(day)), color = p.inkSoft, style = MaterialTheme.typography.bodyLarge)
             }
             RoundButton(R.drawable.ic_plus, if (day == today) R.string.add_drink else R.string.add_to_day, { onAdd(day) }, size = 52.dp, color = p.action, tint = p.onAction)
         }
+        if (diary.intake(day).cubes > 0) Text(
+            stringResource(R.string.sugar_hint, MAX_CUBES, BETTER_CUBES),
+            Modifier.padding(top = 6.dp), p.inkSoft, style = MaterialTheme.typography.bodyMedium,
+        )
         if (entries.isEmpty()) Row(Modifier.padding(top = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             Image(painterResource(R.drawable.axel_dry), null, Modifier.size(96.dp))
             Text(stringResource(if (day == today) R.string.empty_day else R.string.empty_past_day), color = p.ink, style = MaterialTheme.typography.bodyLarge)
         }
         for (entry in entries.asReversed()) {
-            val drink = Drink.byId(entry.drinkId)
+            val drink = entry.drink
             val name = stringResource(drink.label)
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Image(painterResource(drink.image), null, Modifier.size(44.dp))
@@ -189,9 +197,20 @@ private fun DayCard(diary: Diary, day: LocalDate, today: LocalDate, onAdd: (Loca
                     Text(name, color = p.ink, style = MaterialTheme.typography.titleMedium)
                     val at = Instant.ofEpochMilli(entry.at).atZone(ZoneId.systemDefault())
                     // A drink that was added to an earlier day later on has no meaningful time.
-                    if (at.toLocalDate() == entry.day) Text(at.format(time), color = p.inkSoft, style = MaterialTheme.typography.bodyMedium)
+                    val kcal = drink.intake(entry.ml).roundKcal
+                    val details = listOfNotNull(
+                        at.format(time).takeIf { at.toLocalDate() == entry.day },
+                        if (kcal > 0) stringResource(R.string.kcal_exact, formatMl(kcal)) else null,
+                    )
+                    if (details.isNotEmpty()) Text(details.joinToString(" · "), color = p.inkSoft, style = MaterialTheme.typography.bodyMedium)
                 }
-                Text(stringResource(R.string.ml, formatMl(entry.ml)), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(stringResource(R.string.ml, formatMl(entry.ml)), color = p.ink, style = MaterialTheme.typography.titleMedium)
+                    if (entry.countedMl < entry.ml) Text(
+                        stringResource(R.string.counted, formatMl(entry.countedMl)),
+                        color = p.inkSoft, style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 val remove = stringResource(R.string.delete_entry, name)
                 Squishy({ onDelete(entry) }, Modifier.size(44.dp).semantics { contentDescription = remove }, CircleShape, p.card) {
                     Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp), p.inkSoft)
@@ -217,7 +236,8 @@ private fun Mix(mix: List<Pair<String, Int>>) {
     val most = mix.first().second
     Card {
         Text(stringResource(R.string.mix_title), color = p.ink, style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.mix_subtitle), color = p.inkSoft, style = MaterialTheme.typography.bodyMedium)
+        val kcal = mix.fold(Intake()) { sum, (id, ml) -> sum + Drink.byId(id).intake(ml) }.roundKcal
+        Text(stringResource(R.string.mix_subtitle, formatMl(kcal)), color = p.inkSoft, style = MaterialTheme.typography.bodyMedium)
         for ((id, ml) in mix) {
             val drink = Drink.byId(id)
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
@@ -225,7 +245,12 @@ private fun Mix(mix: List<Pair<String, Int>>) {
                 Column(Modifier.weight(1f), Arrangement.spacedBy(5.dp)) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                         Text(stringResource(drink.label), color = p.ink, style = MaterialTheme.typography.labelLarge)
-                        Text(stringResource(R.string.ml, formatMl(ml)), color = p.inkSoft, style = MaterialTheme.typography.labelLarge)
+                        val drinkKcal = drink.intake(ml).roundKcal
+                        val amount = stringResource(R.string.ml, formatMl(ml))
+                        Text(
+                            if (drinkKcal == 0) amount else amount + " · " + stringResource(R.string.kcal_exact, formatMl(drinkKcal)),
+                            color = p.inkSoft, style = MaterialTheme.typography.labelLarge,
+                        )
                     }
                     Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(p.field)) {
                         Box(Modifier.fillMaxWidth((ml.toFloat() / most).coerceAtLeast(0.05f)).height(12.dp).clip(CircleShape).background(Color(drink.argb)))

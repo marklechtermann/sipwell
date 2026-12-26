@@ -4,9 +4,11 @@
     <string name="drink_sparkling">Sprudel</string>
     <string name="drink_tea">Tee</string>
     <string name="drink_coffee">Kaffee</string>
-    <string name="drink_cola">Cola</string>
-    <string name="drink_fanta">Fanta</string>
-    <string name="drink_sprite">Sprite</string>
+    <string name="drink_latte">Latte</string>
+    <string name="drink_soft_drink">Softdrink</string>
+    <string name="drink_zero">Zero</string>
+    <string name="drink_beer">Bier</string>
+    <string name="drink_wine">Wein</string>
     <string name="drink_juice">Saft</string>
     <string name="drink_schorle">Schorle</string>
     <string name="drink_iced_tea">Eistee</string>
@@ -21,6 +23,8 @@
     <string name="size_big_mug">Pott</string>
     <string name="size_pot">Kanne</string>
     <string name="size_to_go">To go</string>
+    <string name="size_small_beer">Kleines Bier</string>
+    <string name="size_beer">Bier</string>
     <string name="size_small_glass">Kleines Glas</string>
     <string name="size_glass">Glas</string>
     <string name="size_big_glass">Großes Glas</string>
@@ -33,6 +37,17 @@
 
     <string name="ml">%1$s ml</string>
     <string name="unit_ml">ml</string>
+    <string name="kcal">ca. %1$s kcal</string>
+    <string name="kcal_exact">%1$s kcal</string>
+    <string name="no_kcal">Keine Kalorien</string>
+    <plurals name="cubes">
+        <item quantity="one">%d Zuckerwürfel</item>
+        <item quantity="other">%d Zuckerwürfel</item>
+    </plurals>
+    <string name="sugar_hint">Höchstens %1$d am Tag, besser %2$d. Essen zählt mit.</string>
+    <string name="counts_partly">Davon zählen %1$s ml fürs Ziel</string>
+    <string name="counts_nothing">Zählt nicht fürs Ziel</string>
+    <string name="counted">%1$s ml zählen</string>
     <string name="remaining">Noch %1$s ml bis zum Ziel</string>
     <string name="done">Ziel von %1$s ml geschafft</string>
     <string name="add_drink">Getränk eintragen</string>
@@ -60,7 +75,7 @@
     <string name="stat_streak">Serie</string>
     <string name="stat_average">Schnitt, 7 Tage</string>
     <string name="mix_title">Daraus bestehst du</string>
-    <string name="mix_subtitle">Die letzten 30 Tage</string>
+    <string name="mix_subtitle">Die letzten 30 Tage, ca. %1$s kcal</string>
     <plurals name="days">
         <item quantity="one">%d Tag</item>
         <item quantity="other">%d Tage</item>
@@ -88,6 +103,11 @@
         <item>Hallo? Hier drin staubt’s!</item>
         <item>Ein Axolotl braucht Wasser. Du auch.</item>
         <item>Axel leckt das Glas schon von außen ab</item>
+        <item>Axel hat gerade Sand gehustet</item>
+        <item>Im Becken hallt es schon</item>
+        <item>Axel schreibt sein Testament. Du kriegst den Schnorchel.</item>
+        <item>Klopf, klopf. Der Durst ist da.</item>
+        <item>Axel redet jetzt mit dem Kaktus</item>
     </string-array>
 
     <string-array name="lines_dry">
@@ -95,34 +115,98 @@
         <item>Ich war mal ein Axolotl. Jetzt bin ich Dörrfleisch.</item>
         <item>Sagt meinen Kiemen, dass ich sie geliebt habe.</item>
         <item>Ist das eine Fata Morgana oder ein Glas Wasser?</item>
+        <item>Wenn ich blinzle, quietscht es.</item>
+        <item>Ich liege nicht faul rum. Ich verdunste.</item>
+        <item>In der Schatztruhe ist auch nur Sand. Hab nachgesehen.</item>
+        <item>Der Anker fragt, was er hier eigentlich soll.</item>
+        <item>Staubtrocken. Und damit meine ich nicht meinen Humor.</item>
+        <item>Ich würde ja heulen, aber womit?</item>
     </string-array>
     <string-array name="lines_thirsty">
         <item>Da kam ein Tropfen raus. EINER.</item>
         <item>Ich kann hier noch stehen. Das ist kein Lob.</item>
         <item>Der Kaktus hat mehr Wasser als ich.</item>
         <item>Die Füße sind nass. Jetzt bitte der Rest.</item>
+        <item>Schöne Pfütze. Und wo ist der See?</item>
+        <item>Ich hatte Meer bestellt. Mit zwei e.</item>
+        <item>Wenn ich mich flach hinlege, wird eine Kieme nass.</item>
+        <item>Der Seestern und ich baden jetzt in Schichten.</item>
+        <item>Das war der Gruß aus der Küche, oder?</item>
+        <item>Feucht ist anders. Frag einen Lappen.</item>
     </string-array>
     <string-array name="lines_ok">
         <item>Schnorchel sitzt. Jetzt reden wir!</item>
         <item>Es schwimmt! Ich schwimme! Weiter kippen!</item>
         <item>Ordentliches Planschbecken-Niveau.</item>
         <item>Läuft bei dir. Im wahrsten Sinne.</item>
+        <item>Eine Bahn geschafft. Dauer: vier Sekunden.</item>
+        <item>Der Ring sitzt. Der war letztes Jahr noch enger.</item>
+        <item>Endlich ergibt der Anker Sinn.</item>
+        <item>Seepferdchen hab ich. Es heißt Günther.</item>
+        <item>Nicht aufhören, ich lerne gerade Rücken.</item>
+        <item>Die Brille beschlägt. Vor Glück.</item>
     </string-array>
     <string-array name="lines_happy">
         <item>Fast voll. Die Liege habe ich schon reserviert.</item>
         <item>So lässt sich’s leben. Herr Ober, noch ein Glas!</item>
         <item>Meine Kiemen sahen nie besser aus.</item>
         <item>Ich sehe die Ziellinie. Sie ist nass.</item>
+        <item>Das Schirmchen war meine Idee.</item>
+        <item>Bitte nicht stören. Außer mit Wasser.</item>
+        <item>Ich würde klatschen, aber ich halte ein Getränk.</item>
+        <item>Handtuch liegt seit sechs Uhr früh. Alles richtig gemacht.</item>
+        <item>Ich poliere schon mal die Krone.</item>
+        <item>Deine Nieren lassen schön grüßen.</item>
     </string-array>
     <string-array name="lines_goal">
         <item>ZIEL! Verneigt euch vor dem König der Nieren!</item>
         <item>Geschafft! Dafür habe ich extra das Cape an.</item>
         <item>Saftig wie eine Gurke. Majestätisch.</item>
         <item>Die Krone bleibt heute auf.</item>
+        <item>Für dich ab jetzt: Eure Feuchtigkeit.</item>
+        <item>Ich danke meiner Blase. Ohne sie wär ich nicht hier.</item>
+        <item>Baut uns ein Denkmal! Am besten einen Springbrunnen.</item>
+        <item>Das Cape ist wasserfest. Ich denke an alles.</item>
+        <item>Endstand: du eins, Durst null.</item>
+        <item>Heute ist sogar der Kaktus neidisch.</item>
     </string-array>
     <string-array name="lines_full">
         <item>Reicht. Echt jetzt. Ich schwappe.</item>
         <item>Bitte nicht pieksen. Ich könnte platzen.</item>
         <item>Mach mal Pause. Ich bin ein Axolotl, keine Zisterne.</item>
+        <item>Ich gluckere. Man hört es bis draußen.</item>
+        <item>Land unter! Rettet die Handtücher!</item>
+        <item>Du weißt, wo das Klo ist, ja?</item>
+        <item>Noch ein Tropfen und ich brauche ein größeres Handy.</item>
+        <item>Die Fische fragen nach Schwimmwesten.</item>
+    </string-array>
+    <string-array name="lines_beer">
+        <item>Prost! Die Hälfte behalte ich, der Rest ist nur auf der Durchreise.</item>
+        <item>Halbe-halbe: eine Hälfte für mich, eine fürs Klo.</item>
+        <item>Schaum an den Kiemen. Steht mir, oder?</item>
+        <item>Hopfen ist Gemüse. Mehr Fragen beantworte ich nicht.</item>
+        <item>Lecker. Und jetzt stell ihm mal ein Wasser vor.</item>
+        <item>Eine Halbe zählt halb. Steht ja schon im Namen.</item>
+    </string-array>
+    <string-array name="lines_wine">
+        <item>Sehr elegant. Mein Becken merkt davon leider nichts.</item>
+        <item>Noten von Kirsche, Eiche und… null Wasser.</item>
+        <item>Geschwenkt, geschnuppert, trotzdem trocken.</item>
+        <item>Vornehm! Und für den Axolotl bitte ein stilles Wasser.</item>
+        <item>Im Wein liegt Wahrheit. Zum Baden taugt er nicht.</item>
+    </string-array>
+    <string-array name="lines_many">
+        <item>Ich seh dich doppelt. Bringt mir einer von euch ein Wasser mit?</item>
+        <item>Du bist mein bester Freund, weißt du das? Und jetzt Wasser.</item>
+        <item>Der Schnorchel sitzt verkehrt rum. Mir egal.</item>
+        <item>Dein Kopf von morgen lässt ausrichten: ein großes Wasser, bitte.</item>
+        <item>Der Anker hat mir gerade zugezwinkert. Runde Wasser?</item>
+    </string-array>
+    <string-array name="lines_sugar">
+        <item>Ich klebe an der Scheibe. Schick Wasser.</item>
+        <item>Neun Runden auf der Stelle! Ist das der Zucker?</item>
+        <item>Meine Kiemen karamellisieren. Riecht aber gut.</item>
+        <item>Die Ameisen haben nach deiner Adresse gefragt.</item>
+        <item>Du bist ja süß. Das Nächste darf gern Wasser sein.</item>
     </string-array>
 </resources>

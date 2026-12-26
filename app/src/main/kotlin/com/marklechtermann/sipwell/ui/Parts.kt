@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -38,9 +39,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.marklechtermann.sipwell.R
+import com.marklechtermann.sipwell.logic.Intake
 import java.text.NumberFormat
 
 fun formatMl(ml: Int): String = NumberFormat.getIntegerInstance().format(ml)
+
+/** For example "about 130 kcal · 11 sugar cubes". The cubes are left out when there are none. */
+@Composable
+fun intakeText(intake: Intake): String {
+    val kcal = if (intake.roundKcal == 0) stringResource(R.string.no_kcal) else stringResource(R.string.kcal, formatMl(intake.roundKcal))
+    return if (intake.cubes == 0) kcal else kcal + " · " + pluralStringResource(R.plurals.cubes, intake.cubes, intake.cubes)
+}
 
 /** A surface that gives way under the finger. */
 @Composable

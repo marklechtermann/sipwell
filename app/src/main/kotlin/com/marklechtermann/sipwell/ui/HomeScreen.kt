@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -60,6 +61,7 @@ import com.marklechtermann.sipwell.R
 import com.marklechtermann.sipwell.data.Drink
 import com.marklechtermann.sipwell.logic.Diary
 import com.marklechtermann.sipwell.logic.Mood
+import com.marklechtermann.sipwell.logic.Remark
 import com.marklechtermann.sipwell.logic.moodFor
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -72,6 +74,14 @@ private val Mood.lines: Int
         Mood.HAPPY -> R.array.lines_happy
         Mood.GOAL -> R.array.lines_goal
         Mood.FULL -> R.array.lines_full
+    }
+
+private val Remark.lines: Int
+    get() = when (this) {
+        Remark.BEER -> R.array.lines_beer
+        Remark.WINE -> R.array.lines_wine
+        Remark.MANY -> R.array.lines_many
+        Remark.SUGAR -> R.array.lines_sugar
     }
 
 @Composable
@@ -95,8 +105,20 @@ fun HomeScreen(
 
     // What the tank shows. A new drink arrives here when it hits the water, half a second after the tap.
     var shown by remember { mutableFloatStateOf(progress) }
-    LaunchedEffect(progress) {
+    var line by rememberSaveable { mutableIntStateOf(today.dayOfYear) }
+    // Axel's remark about the last drink. It stays until he is poked or gets the next drink.
+    val remark = diary.remark(today)
+    var said by remember { mutableStateOf(remark) }
+    val lastDrink = diary.on(today).lastOrNull()?.id
+    var tasted by remember { mutableStateOf(lastDrink) }
+    // Wine does not change the progress, so the drink itself is a key as well.
+    LaunchedEffect(progress, lastDrink) {
         if (tank.falling.isNotEmpty()) delay(450)
+        if (tasted != lastDrink) {
+            tasted = lastDrink
+            said = remark
+            line++
+        }
         val crossed = shown < 1f && progress >= 1f
         shown = progress
         if (crossed) {
@@ -106,7 +128,6 @@ fun HomeScreen(
         }
     }
     val mood = moodFor(shown)
-    var line by rememberSaveable { mutableIntStateOf(today.dayOfYear) }
     var headerPx by remember { mutableIntStateOf(0) }
     var dockPx by remember { mutableIntStateOf(0) }
 
@@ -114,13 +135,15 @@ fun HomeScreen(
         if (headerPx > 0 && dockPx > 0) with(density) {
             Tank(tank, shown, goal, mood, headerPx.toDp(), dockPx.toDp(), onPoke = {
                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                said = null
                 line++
             })
         }
 
         Column(Modifier.fillMaxWidth().onSizeChanged { headerPx = it.height }.statusBarsPadding().padding(horizontal = 20.dp).padding(top = 10.dp)) {
             Header(diary, today, total, goal, onUndo)
-            Bubble(mood, line)
+            val lines = stringArrayResource(said?.lines ?: mood.lines)
+            Bubble(lines[line % lines.size])
         }
 
         Column(
@@ -192,7 +215,7 @@ private fun Header(diary: Diary, today: LocalDate, total: Int, goal: Int, onUndo
 
 /** What Axel has to say. The tail points down to him. */
 @Composable
-private fun Bubble(mood: Mood, line: Int) {
+private fun Bubble(text: String) {
     val p = LocalPalette.current
     val tail = with(LocalDensity.current) { 10.dp.toPx() }
     val radius = with(LocalDensity.current) { 22.dp.toPx() }
@@ -208,10 +231,9 @@ private fun Bubble(mood: Mood, line: Int) {
         }
     }
     Box(Modifier.fillMaxWidth().padding(top = 14.dp), Alignment.Center) {
-        AnimatedContent(mood to line, label = "line") { (mood, line) ->
-            val lines = stringArrayResource(mood.lines)
+        AnimatedContent(text, label = "line") { text ->
             Box(Modifier.clip(shape).background(p.card).padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 20.dp).widthIn(max = 300.dp)) {
-                Text(lines[line % lines.size], color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Text(text, color = p.ink, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
         }
     }
